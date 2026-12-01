@@ -79,6 +79,28 @@ Production-style Node.js + Express web application for tracking DM Process Compl
 
 5. Open `http://localhost:3000` in your browser.
 
+## Deploy to Render
+
+This app must be deployed as a **Web Service**, not a Static Site: Express serves
+the dashboard, its CSS and JavaScript from `public/`, and the `/api` endpoints.
+
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint**, connect the repository, and apply the
+   settings in `render.yaml`.
+3. Open the public `onrender.com` URL Render creates. The dashboard is served at
+   `/`; `/health` is the service health check.
+
+The included free plan may spin down after inactivity, so the first request
+after a quiet period can take longer. The app reads its initial data from
+`data/*.json`. Updates through `/api/responses` and `/api/import` write to the
+service filesystem, which is not durable on Render's free service; those
+changes can be lost on restart or redeploy. Use a persistent database or
+persistent disk before relying on hosted updates.
+
+The response and import API endpoints do not require authentication. Do not
+enable public write access unless that is intended, and verify that the
+dashboard data is appropriate to share publicly before deploying.
+
 ## API Endpoints
 
 All `GET` analytics endpoints accept optional query filters: `accountType` (`New` | `Existing`), `engagementType` (`Fixed Bid` | `T&M`), `dm`, and `currentStage` (`1`–`9`).
