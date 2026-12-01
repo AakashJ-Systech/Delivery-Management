@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery Process Compliance Dashboard</title>
+<style>
+:root{
+  --navy:#0B2545; --navy-2:#13315C; --blue:#1565C0; --sky:#29A8E0; --sky-soft:#E6F4FB;
+  --bg:#F4F7FB; --card:#FFFFFF; --line:#E1E7EF; --ink:#13213A; --ink-2:#4A5872; --ink-3:#7A879C;
+  --good:#1E9E5A; --good-soft:#DDF3E6;
+  --r1:#F7D3CF; --r2:#EC8A7E; --r3:#C8372D; --r3-ink:#fff;
+  --na:#EEF1F5; --skip:#DCE2EA;
+  --radius:12px; --shadow:0 1px 2px rgba(11,37,69,.06),0 4px 14px rgba(11,37,69,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:linear-gradient(90deg,var(--navy) 0%,var(--navy-2) 60%,var(--blue) 100%);color:#fff;padding:18px 28px 0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-weight:800;letter-spacing:.18em;font-size:18px}
+.logo span{display:block;height:3px;width:74px;background:var(--sky);border-radius:2px;margin-top:4px}
+h1{font-size:20px;margin:10px 0 2px;font-weight:650}
+.sub{color:#BFD3EA;font-size:12.5px}
+.snap{font-size:12px;color:#D8E6F5;text-align:right;line-height:1.5}
+.snap b{color:#fff}
+nav{display:flex;gap:4px;margin-top:16px}
+nav button{background:transparent;border:0;color:#BFD3EA;font:inherit;font-weight:600;padding:10px 16px;border-radius:8px 8px 0 0;cursor:pointer}
+nav button.on{background:var(--bg);color:var(--navy)}
+main{padding:20px 28px 40px;max-width:1440px;margin:0 auto}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.filters label{font-size:12px;color:var(--ink-2);font-weight:600}
+.filters select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);margin-left:6px}
+.filters .reset{margin-left:auto;font-size:12px;color:var(--blue);background:none;border:0;cursor:pointer;font-weight:600}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+.card h2{font-size:14.5px;margin:0 0 2px;color:var(--navy)}
+.card .hint{font-size:12px;color:var(--ink-3);margin:0 0 12px}
+.kpi .lbl{font-size:12px;color:var(--ink-2);font-weight:600}
+.kpi .val{font-size:30px;font-weight:700;color:var(--navy);margin:6px 0 2px;line-height:1.1}
+.kpi .val small{font-size:14px;color:var(--ink-3);font-weight:600}
+.kpi .foot{font-size:12px;color:var(--ink-3)}
+.kpi.alert{border-top:3px solid var(--r3)}
+.kpi.info{border-top:3px solid var(--sky)}
+.kpi .names{font-size:12px;color:var(--ink);margin-top:4px;line-height:1.45}
+.gates{display:flex;gap:8px;margin-top:8px}
+.gate{flex:1;text-align:center;background:var(--sky-soft);border-radius:8px;padding:6px 2px}
+.gate b{display:block;font-size:17px;color:var(--navy)}
+.gate span{font-size:11px;color:var(--ink-2)}
+.row2{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);margin-top:16px}
+.row3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+.row-1{margin-top:16px}
+.halves{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:16px}
+/* matrix */
+.mx{width:100%;border-collapse:separate;border-spacing:3px}
+.mx th{font-size:11px;color:var(--ink-2);font-weight:600;padding:4px 2px;vertical-align:bottom}
+.mx th.ph{font-size:10.5px;color:#fff;background:var(--navy-2);border-radius:6px;padding:4px}
+.mx th.ph.p2{background:var(--blue)} .mx th.ph.p3{background:var(--sky)}
+.mx td{text-align:center;font-size:12px;height:32px;border-radius:6px;font-weight:600}
+.mx td.pj{text-align:left;font-weight:600;padding-left:6px;white-space:nowrap;color:var(--ink);cursor:pointer}
+.mx td.pj small{display:block;font-weight:400;color:var(--ink-3);font-size:11px}
+.mx td.pj:hover{color:var(--blue)}
+.c-good{background:var(--good-soft);color:var(--good)}
+.c-r1{background:var(--r1);color:#8A2A22}
+.c-r2{background:var(--r2);color:#4A0E09}
+.c-r3{background:var(--r3);color:var(--r3-ink)}
+.c-na{background:var(--na);color:var(--ink-3);font-weight:500}
+.c-skip{background:repeating-linear-gradient(135deg,var(--skip) 0 4px,#F2F5F8 4px 8px);color:var(--ink-3);font-weight:500}
+.mx td.cell{cursor:default;min-width:46px}
+.mx td.tot{font-size:13px}
+.mx td.gt{min-width:34px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--ink-2);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-3px;margin-right:5px}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:150px 1fr 62px;align-items:center;gap:10px;font-size:12.5px}
+.bar .nm{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{background:var(--na);height:14px;border-radius:4px;position:relative}
+.bar .fl{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--r3)}
+.bar .fl.blue{background:var(--blue)}
+.bar .v{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.bar.hl .nm{font-weight:700}
+.toplist{list-style:none;margin:0;padding:0}
+.toplist li{display:grid;grid-template-columns:42px 1fr 48px;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px;align-items:start}
+.toplist li:first-child{border-top:0}
+.qid{font-weight:700;color:var(--blue)}
+.qn{font-weight:700;color:var(--r3);text-align:right}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:10px;background:var(--sky-soft);color:var(--navy-2);font-weight:600;margin-left:4px}
+.tag.g{background:#FDE7D2;color:#8A4A0B}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-size:11.5px;color:var(--ink-2);font-weight:600;padding:8px;border-bottom:2px solid var(--line);cursor:pointer;white-space:nowrap;position:sticky;top:0;background:#fff}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{max-height:420px;overflow:auto}
+.mini{display:inline-block;width:70px;height:8px;background:var(--na);border-radius:4px;position:relative;vertical-align:middle;margin-right:6px}
+.mini i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
+.p-yes{background:var(--good-soft);color:var(--good)} .p-no{background:var(--r1);color:#8A2A22} .p-yet{background:var(--na);color:var(--ink-3)} .p-skip{background:var(--skip);color:var(--ink-2)}
+.p-high{background:var(--r3);color:#fff} .p-med{background:#FDE7D2;color:#8A4A0B}
+/* comparison */
+.cmp .pair{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.cmp .insight{font-size:12.5px;color:var(--ink);background:var(--sky-soft);border-left:3px solid var(--sky);padding:8px 10px;border-radius:6px;margin-top:12px}
+.drill-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.drill-head select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:260px}
+.drill-stats{display:flex;gap:16px;font-size:12px;color:var(--ink-2)}
+.drill-stats b{color:var(--navy);font-size:15px}
+.stg{border-top:1px solid var(--line);padding:8px 0}
+.stg h4{margin:0 0 6px;font-size:12.5px;color:var(--navy)}
+.stg .q{display:grid;grid-template-columns:40px 1fr 110px;gap:8px;font-size:12px;padding:3px 0;align-items:center}
+.tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;font-size:12px;padding:8px 10px;border-radius:8px;max-width:320px;box-shadow:0 6px 20px rgba(0,0,0,.2);display:none;z-index:9;line-height:1.45}
+.tip b{color:var(--sky)}
+.page{display:none}.page.on{display:block}
+.note{font-size:11.5px;color:var(--ink-3);margin-top:18px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.row2,.row3,.halves{grid-template-columns:1fr}}
+
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi .val{font-size:34px}
+.mx td.pj{cursor:pointer;user-select:none}
+.mx td.pj .chev{display:inline-block;width:14px;color:var(--blue);transition:transform .15s}
+.mx tr.open td.pj .chev{transform:rotate(90deg)}
+.mx tr.open td.pj{color:var(--blue)}
+.mx tr.exp td{padding:0;height:auto;background:#F3F7FC;border-radius:8px;text-align:left;font-weight:400}
+.exp-wrap{padding:12px 14px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.sb{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.sb h4{margin:0 0 6px;font-size:12px;color:var(--navy);display:flex;justify-content:space-between;gap:6px}
+.sb h4 span{font-weight:600;white-space:nowrap}
+.sb .q{display:grid;grid-template-columns:18px 30px 1fr;gap:4px;font-size:11.8px;padding:3px 0;align-items:start;color:var(--ink)}
+.ic{font-weight:700;text-align:center;border-radius:4px;line-height:16px;font-size:11px}
+.ic.y{color:var(--good);background:var(--good-soft)}.ic.n{color:#fff;background:var(--r3)}.ic.w{color:var(--ink-3);background:var(--na)}
+.sb .q.no{color:#8A2A22;font-weight:600}
+.sb .q.mute{color:var(--ink-3)}
+.exp-key{grid-column:1/-1;font-size:11.5px;color:var(--ink-2);display:flex;gap:14px}
+.mxbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.linkbtn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;color:var(--blue);font-weight:600;cursor:pointer}
+.row2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header style="padding-bottom:18px">
+  <div class="brand">
+    <div>
+      <div class="logo">SYSTECH<span></span></div>
+      <h1>Delivery Management Process – Compliance Dashboard</h1>
+      <div class="sub">Active projects · compliance threshold 100%</div>
+    </div>
+    <div class="snap">Snapshot: <b>27 Nov 2026</b><br>Source: DM Process Compliance Survey (MS Forms)<br><span style="color:#FFD58A">Mockup – sample data</span></div>
+  </div>
+</header>
+<main>
+  <div class="filters">
+    <label>Account<select id="fAcc"><option value="">All</option><option>New</option><option>Existing</option></select></label>
+    <label>Engagement<select id="fEng"><option value="">All</option><option>Fixed Bid</option><option>T&amp;M</option></select></label>
+    <label>Delivery Manager<select id="fDm"><option value="">All</option></select></label>
+    <label>Current stage<select id="fStage"><option value="">All</option></select></label>
+    <button class="reset" id="reset">Reset filters</button>
+  </div>
+  <div class="grid kpis" id="kpis"></div>
+  <div class="card row-1">
+    <div class="mxbar"><h2>Compliance matrix – projects × stages</h2><div><button class="linkbtn" id="expAll">Expand all</button> <button class="linkbtn" id="colAll">Collapse all</button></div></div>
+    <div style="overflow:auto;margin-top:8px"><table class="mx" id="matrix"></table></div>
+    <div class="legend">
+      <span><i style="background:var(--good-soft);border:1px solid var(--good)"></i>100% – compliant</span>
+      <span><i style="background:var(--r1)"></i>75–99%</span>
+      <span><i style="background:var(--r2)"></i>50–74%</span>
+      <span><i style="background:var(--r3)"></i>&lt;50%</span>
+      <span><i style="background:var(--na)"></i>Yet to reach</span>
+      <span><i class="c-skip"></i>Skipped (long-running project)</span>
+      <span>Cell = steps happened / steps answered · ▸ expand a project · G1–G3 = governance gates</span>
+    </div>
+  </div>
+  <div class="grid row2">
+    <div class="card"><h2 style="margin-bottom:12px">Non-compliance by stage (% No)</h2><div class="bars" id="stageBars"></div></div>
+    <div class="card"><h2 style="margin-bottom:4px">Top 5 most-missed steps (projects answering No)</h2><ul class="toplist" id="topQ"></ul></div>
+  </div>
+  <p class="note">Mockup with generated sample data for 16 projects. Colours follow the Systech deck palette; green and red are reserved for compliant / non-compliant.</p>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const STAGES=[
+ {n:1,s:"S1",name:"Opportunity Identification",ph:1},{n:2,s:"S2",name:"Qualification & Solutioning",ph:1},
+ {n:3,s:"S3",name:"Estimation & Proposal",ph:1},{n:4,s:"S4",name:"Contract / SOW, PIF",ph:1},
+ {n:5,s:"S5",name:"Kick-off & Onboarding",ph:2},{n:6,s:"S6",name:"Execution & Governance",ph:2},
+ {n:7,s:"S7",name:"QA & UAT",ph:2},{n:8,s:"S8",name:"Deployment & Go-Live",ph:3},{n:9,s:"S9",name:"Closure & Support",ph:3}];
+// id, text, role, A/R, gate
+const Q=[
+["1.1","Opportunity logged and routed to a Principal","Sales / BD","R"],
+["1.2","Client need, fit and priority documented","Sales / BD","A"],
+["2.1","Solution confirmed technically feasible before going commercial","Principals / EA","R",1],
+["2.2","Solution approach and delivery model drafted","Principals","A"],
+["2.3","Practice confirmed skill and capacity availability","Practices","R"],
+["3.1","Estimate prepared with EA input on architecture risk","EA","R"],
+["3.2","Proposal reviewed and finalized internally","Sales / Principal","A"],
+["3.3","Estimate included SIT and UAT effort","Sales / Principal","A"],
+["3.4","Estimate breakdown shared with DM at handover","Sales / Principal","A"],
+["4.1","Talent Support notified before SOW closed","Sales / BD","R"],
+["4.2","PIF raised by the SOW author","Sales / BD","R"],
+["4.3","Timesheet access set up by Finance before start","Finance","R"],
+["4.4","Principal / BD walked DM and leads through the SOW","Sales / Principal","A"],
+["4.5","At least two SOW reading sessions held","DM","R"],
+["4.6","SOW questions and assumptions closed before kick-off","Sales / Principal","A"],
+["4.7","DM gave written sign-off on SOW understanding","DM","R"],
+["4.8","At least 3 working days between SOW signature and kick-off","Sales / Principal","A"],
+["5.1","Onsite / offshore roles confirmed before kick-off","DM / Leads","R"],
+["5.2","Project charter created","DM","A"],
+["5.3","RAID log set up at kick-off","DM","R"],
+["5.4","Governance cadence agreed with the client","DM","A"],
+["5.5","Project RACI incl. client roles agreed","DM","A"],
+["5.6","Client kick-off aligned scope, timeline, success criteria","DM","A"],
+["5.7","Plan broke SOW into tasks, reviewed with architect","DM / Leads","R"],
+["5.8","Team access in place before work started","DM / Leads","R"],
+["6.1","Milestones executed and tracked against baseline plan","Teams / Leads","R"],
+["6.2","Governance calls held at agreed cadence","DM","A",2],
+["6.3","RAG reflects budget and effort, not only timeline","DM","A"],
+["6.4","Risks logged in RAID and raised internally first","DM / Leads","R"],
+["6.5","CRs approved by Sales / Principal before work began","DM","A"],
+["6.6","Effort overruns flagged before hours were used up","DM","A"],
+["7.1","Build validated against functional / architectural standards","Teams","R"],
+["7.2","SIT done with dependent systems before UAT","Teams","R"],
+["7.3","EA signed off non-functional and design compliance","EA","R",3],
+["7.4","Client UAT executed, defects triaged","DM","A"],
+["7.5","Written UAT sign-off before production","DM","A",3],
+["8.1","Deployment followed a documented cutover plan","Teams","R"],
+["8.2","Hypercare run with issues tracked by priority","Teams / DM","R"],
+["8.3","Client sign-off on delivered scope","DM","A"],
+["9.1","Knowledge transfer to support completed","DM","R"],
+["9.2","Retrospective recorded what did not go well","DM","R"],
+["9.3","Retrospective incl. financials shared with Practices","DM / Practices","R"],
+["9.4","Project financials closed","DM","A"],
+["9.5","Case study / lessons fed back to Sales & BD","DM / Practices","R"]
+].map(r=>({id:r[0],t:r[1],role:r[2],ar:r[3],gate:r[4]||0,stage:+r[0].split(".")[0]}));
+const ROLEGROUP=r=>r==="Sales / Principal"?"Sales / Principal":r.startsWith("Sales")?"Sales / BD":r.startsWith("Principals")?"Principals":r.startsWith("Practices")?"Practices":r==="EA"?"EA Group":r==="Finance"?"Finance":r.startsWith("Teams")?"Delivery Teams":r.includes("Leads")?"DM / Leads":r.includes("Practices")?"Practices":"Delivery Manager";
+const ACTION={"Sales / Principal":"Sales / Principal","Sales / BD":"Sales / BD","Principals":"Principal","Practices":"Practice Lead","EA Group":"EA Group","Finance":"Finance","Delivery Teams":"Onsite / Offshore Lead","DM / Leads":"Delivery Manager","Delivery Manager":"Delivery Manager"};
+
+// ---- sample data (seeded) ----
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const clients=["Northwind Insurance","Contoso Pharma","Fabrikam Manufacturing","Tailspin Health","Woodgrove Bank","Litware Retail","Adventure Works","Proseware Life","Fourth Coffee","Wingtip Logistics","Alpine Ski House","Relecloud","Coho Winery","Lamna Healthcare","Trey Research","Margie's Travel"];
+const dms=["Arun K","Priya S","Karthik R","Divya M","Rahul N","Sneha V"];
+// per-stage miss propensity
+const MISS={1:.03,2:.05,3:.14,4:.16,5:.08,6:.12,7:.07,8:.04,9:.14};
+const HOT={"3.4":.25,"4.5":.18,"4.8":.2,"4.7":.12,"6.3":.2,"6.5":.15,"6.6":.2,"5.5":.15,"9.2":.15,"7.5":.08};
+const projects=clients.map((c,i)=>{
+  const cur=[5,6,6,6,6,7,7,8,9,6,5,6,7,9,8,6][i];
+  const acc=rnd()<.45?"New":"Existing", eng=rnd()<.55?"Fixed Bid":"T&M";
+  const longRun=(i===4||i===11); const assigned=longRun?6:(rnd()<.4?3:(rnd()<.6?4:5));
+  const late=assigned>=5;
+  const ans={};
+  Q.forEach(q=>{
+    if(longRun&&q.stage<=4){ans[q.id]="Skipped";return;}
+    if(q.stage>cur||(q.stage===cur&&rnd()<.4&&q.stage>=7)){ans[q.id]="Yet";return;}
+    let p=MISS[q.stage]+(HOT[q.id]||0);
+    if(late&&(q.stage===4||q.stage===5))p+=.15;
+    if(eng==="Fixed Bid"&&(q.id==="6.5"||q.id==="6.6"))p+=.15;
+    if(acc==="New"&&q.stage===3)p+=.15;
+    if(i===2||i===9)p+=.12; if([0,7,13,14].includes(i))p*=.05;
+    ans[q.id]=rnd()<p?"No":"Yes";
+  });
+  return {id:i,name:"PRJ-"+String(101+i),client:c,dm:dms[i%dms.length],acc,eng,cur,assigned,longRun,ans};
+});
+
+
+// ---- helpers ----
+const $=s=>document.querySelector(s);
+const pct=(y,n)=>y+n?Math.round(100*y/(y+n)):null;
+const cls=v=>v===null?"c-na":v===100?"c-good":v>=75?"c-r1":v>=50?"c-r2":"c-r3";
+function tally(list,f){let y=0,n=0,yet=0,sk=0;list.forEach(p=>Q.filter(f).forEach(q=>{const a=p.ans[q.id];a==="Yes"?y++:a==="No"?n++:a==="Yet"?yet++:sk++;}));return {y,n,yet,sk}}
+function projScore(p){let y=0,n=0;Q.forEach(q=>{const a=p.ans[q.id];if(a==="Yes")y++;else if(a==="No")n++;});return {y,n,s:pct(y,n)}}
+function filtered(){const a=$("#fAcc").value,e=$("#fEng").value,d=$("#fDm").value,s=$("#fStage").value;
+  return projects.filter(p=>(!a||p.acc===a)&&(!e||p.eng===e)&&(!d||p.dm===d)&&(!s||p.cur==s));}
+const tip=$("#tip");
+function bindTip(el,html){el.addEventListener("mousemove",ev=>{tip.innerHTML=html;tip.style.display="block";
+  tip.style.left=Math.min(ev.clientX+14,innerWidth-340)+"px";tip.style.top=(ev.clientY+14)+"px"});
+  el.addEventListener("mouseleave",()=>tip.style.display="none");}
+function bars(el,rows,max){el.innerHTML=rows.map(r=>`<div class="bar${r.hl?" hl":""}"><div class="nm" title="${r.label}">${r.label}</div><div class="tr"><div class="fl" style="width:${(r.v/max)*100}%"></div></div><div class="v">${r.txt}</div></div>`).join("");}
+dms.forEach(d=>$("#fDm").insertAdjacentHTML("beforeend",`<option>${d}</option>`));
+STAGES.forEach(s=>$("#fStage").insertAdjacentHTML("beforeend",`<option value="${s.n}">Stage ${s.n}</option>`));
+["#fAcc","#fEng","#fDm","#fStage"].forEach(id=>$(id).addEventListener("change",render));
+$("#reset").onclick=()=>{["#fAcc","#fEng","#fDm","#fStage"].forEach(id=>$(id).value="");render();};
+const open=new Set();
+const COLS=1+STAGES.length+3+2;
+function expPanel(p){
+  return `<tr class="exp"><td colspan="${COLS}"><div class="exp-wrap"><div class="exp-key"><span><span class="ic y" style="padding:0 4px">✓</span> Happened</span><span><span class="ic n" style="padding:0 4px">✕</span> Did not happen</span><span><span class="ic w" style="padding:0 4px">–</span> Yet to reach / skipped</span></div>${STAGES.map(s=>{const qs=Q.filter(q=>q.stage===s.n);
+    const y=qs.filter(q=>p.ans[q.id]==="Yes").length,n=qs.filter(q=>p.ans[q.id]==="No").length;
+    const head=qs.every(q=>p.ans[q.id]==="Skipped")?"Skipped":y+n?`${y}/${y+n} happened`:"Yet to reach";
+    return `<div class="sb"><h4>S${s.n} – ${s.name}<span style="color:${n?"var(--r3)":y?"var(--good)":"var(--ink-3)"}">${head}</span></h4>${qs.map(q=>{const a=p.ans[q.id];
+      const ic=a==="Yes"?'<span class="ic y">✓</span>':a==="No"?'<span class="ic n">✕</span>':'<span class="ic w">–</span>';
+      return `<div class="q ${a==="No"?"no":(a==="Yes"?"":"mute")}">${ic}<span class="qid">${q.id}</span><span>${q.t}${q.gate?` <span class="tag g">G${q.gate}</span>`:""}</span></div>`}).join("")}</div>`}).join("")}</div></td></tr>`;}
+function render(){
+  const P=filtered();
+  const scored=P.map(p=>({p,...projScore(p)}));
+  const all=tally(P,()=>true);
+  const st=STAGES.map(s=>{const t=tally(P,q=>q.stage===s.n);return {...s,nr:t.y+t.n?Math.round(100*t.n/(t.y+t.n)):0}});
+  const hot=[...st].sort((a,b)=>b.nr-a.nr)[0];
+  const full=scored.filter(x=>x.n===0).length;
+  $("#kpis").innerHTML=`
+   <div class="card kpi info"><div class="lbl">Active projects</div><div class="val">${P.length}</div></div>
+   <div class="card kpi"><div class="lbl">Fully compliant projects (100%)</div><div class="val">${full}<small> of ${P.length}</small></div></div>
+   <div class="card kpi"><div class="lbl">Overall compliance</div><div class="val">${pct(all.y,all.n)??"–"}%</div></div>
+   <div class="card kpi alert"><div class="lbl">Highest non-compliance stage</div><div class="val">S${hot.n}<small> · ${hot.nr}% No · ${hot.name}</small></div></div>`;
+  const ph=`<tr><th></th><th class="ph" colspan="4">Phase 1 · Lead → Contract</th><th class="ph p2" colspan="3">Phase 2 · Kick-off → Validated</th><th class="ph p3" colspan="2">Phase 3 · Go-live → Close</th><th colspan="3" style="font-size:10.5px">Gates</th><th colspan="2"></th></tr>`;
+  const hd=`<tr><th style="text-align:left">Project</th>${STAGES.map(s=>`<th title="${s.name}">${s.s}<br><span style="font-weight:400;color:var(--ink-3)">${s.name.split(" ")[0]}</span></th>`).join("")}<th>G1</th><th>G2</th><th>G3</th><th>Score</th><th>No</th></tr>`;
+  const rows=[...scored].sort((a,b)=>(a.s??101)-(b.s??101)||b.n-a.n).map(x=>{const p=x.p;
+    const cells=STAGES.map(s=>{const qs=Q.filter(q=>q.stage===s.n);const as=qs.map(q=>p.ans[q.id]);
+      if(as.every(a=>a==="Skipped"))return `<td class="cell c-skip">Skip</td>`;
+      const y=as.filter(a=>a==="Yes").length,n=as.filter(a=>a==="No").length;
+      if(y+n===0)return `<td class="cell c-na">–</td>`;
+      const v=pct(y,n),miss=qs.filter(q=>p.ans[q.id]==="No");
+      return `<td class="cell ${cls(v)}" data-tip="${encodeURIComponent(`<b>${p.name} · Stage ${s.n} – ${s.name}</b><br>${y} of ${y+n} steps happened (${v}%)${miss.length?"<br><br>Did not happen:<br>"+miss.map(q=>"✕ "+q.id+" "+q.t).join("<br>"):""}`)}">${y}/${y+n}</td>`;}).join("");
+    const gc=[1,2,3].map(g=>{const as=Q.filter(q=>q.gate===g).map(q=>p.ans[q.id]);
+      if(!as.some(a=>a==="Yes"||a==="No"))return `<td class="gt c-na">–</td>`;
+      return as.includes("No")?`<td class="gt c-r3">✕</td>`:`<td class="gt c-good">✓</td>`}).join("");
+    const o=open.has(p.id);
+    return `<tr class="${o?"open":""}"><td class="pj" data-id="${p.id}"><span class="chev">▸</span> ${p.name} · ${p.client}<small style="padding-left:18px">${p.acc} account</small></td>${cells}${gc}<td class="tot ${cls(x.s)}">${x.s}%</td><td class="tot" style="color:${x.n?"var(--r3)":"var(--good)"}">${x.n}</td></tr>${o?expPanel(p):""}`;}).join("");
+  $("#matrix").innerHTML=ph+hd+rows;
+  document.querySelectorAll("#matrix td[data-tip]").forEach(td=>bindTip(td,decodeURIComponent(td.dataset.tip)));
+  document.querySelectorAll("#matrix td.pj").forEach(td=>td.onclick=()=>{const id=+td.dataset.id;open.has(id)?open.delete(id):open.add(id);render();});
+  bars($("#stageBars"),st.map(s=>({label:`S${s.n} ${s.name}`,v:s.nr,txt:`${s.nr}%`,hl:s.n===hot.n})),Math.max(40,...st.map(s=>s.nr)));
+  const qs=Q.map(q=>{let n=0;P.forEach(p=>{if(p.ans[q.id]==="No")n++});return {...q,n}});
+  $("#topQ").innerHTML=[...qs].sort((a,b)=>b.n-a.n).slice(0,5).map(q=>`<li><span class="qid">${q.id}</span><span>${q.t}<span class="tag">${q.role}</span>${q.gate?`<span class="tag g">Gate ${q.gate}</span>`:""}</span><span class="qn">${q.n}</span></li>`).join("");
+}
+$("#expAll").onclick=()=>{filtered().forEach(p=>open.add(p.id));render();};
+$("#colAll").onclick=()=>{open.clear();render();};
+if(location.search.includes("demo"))open.add(2);
+render();
+</script>
+</body>
+</html>

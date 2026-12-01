@@ -1,0 +1,26 @@
+{
+  "name": "delivery-process-compliance-dashboard",
+  "version": "1.0.0",
+  "description": "Delivery Management Process – Compliance Dashboard",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js",
+    "seed": "node server/seed/generateSeed.js",
+    "import": "node server/seed/importExcel.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

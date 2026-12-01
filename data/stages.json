@@ -1,0 +1,11 @@
+[
+  { "n": 1, "short": "S1", "name": "Opportunity Identification", "phase": 1 },
+  { "n": 2, "short": "S2", "name": "Qualification & Solutioning", "phase": 1 },
+  { "n": 3, "short": "S3", "name": "Estimation & Proposal", "phase": 1 },
+  { "n": 4, "short": "S4", "name": "Contract / SOW, PIF", "phase": 1 },
+  { "n": 5, "short": "S5", "name": "Kick-off & Onboarding", "phase": 2 },
+  { "n": 6, "short": "S6", "name": "Execution & Governance", "phase": 2 },
+  { "n": 7, "short": "S7", "name": "QA & UAT", "phase": 2 },
+  { "n": 8, "short": "S8", "name": "Deployment & Go-Live", "phase": 3 },
+  { "n": 9, "short": "S9", "name": "Closure & Support", "phase": 3 }
+]

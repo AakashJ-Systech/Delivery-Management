@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delivery Management Process – Compliance Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-left">
+        <div class="logo"><strong id="appBrand">Delivery Compliance</strong><span></span></div>
+        <h1>Delivery Management Process – Compliance Dashboard</h1>
+        <div class="sub">Active projects · compliance threshold 100%</div>
+      </div>
+      <div class="header-right">
+        <div class="header-controls">
+          <span class="date-chip">Data as of <b id="snapshotDate">–</b></span>
+          <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle color theme">Dark mode</button>
+        </div>
+        <div class="header-meta">
+          <span>Source: DM Process Compliance Survey (MS Forms)</span>
+          <span class="sample-badge">Sample data</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="card filters-strip">
+      <label>Account
+        <select id="fAcc">
+          <option value="">All</option>
+          <option value="New">New</option>
+          <option value="Existing">Existing</option>
+        </select>
+      </label>
+      <label>Engagement
+        <select id="fEng">
+          <option value="">All</option>
+          <option value="Fixed Bid">Fixed Bid</option>
+          <option value="T&amp;M">T&amp;M</option>
+        </select>
+      </label>
+      <label>Delivery Manager
+        <select id="fDm">
+          <option value="">All</option>
+        </select>
+      </label>
+      <label>Current stage
+        <select id="fStage">
+          <option value="">All</option>
+        </select>
+      </label>
+      <button class="reset" id="reset" type="button">Reset</button>
+    </div>
+
+    <div class="grid kpis" id="kpis"></div>
+
+    <div class="card row-1">
+      <div class="mxbar">
+        <h2>Compliance matrix – projects × stages</h2>
+        <div>
+          <button class="linkbtn" id="expAll" type="button">Expand all</button>
+          <button class="linkbtn" id="colAll" type="button">Collapse all</button>
+        </div>
+      </div>
+      <div class="matrix-scroll">
+        <table class="mx" id="matrix"></table>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--good-soft);border:1px solid var(--good)"></i>100% – compliant</span>
+        <span><i style="background:var(--r1)"></i>75–99%</span>
+        <span><i style="background:var(--r2)"></i>50–74%</span>
+        <span><i style="background:var(--r3)"></i>&lt;50%</span>
+        <span><i style="background:var(--na)"></i>Yet to reach</span>
+        <span><i class="c-skip"></i>Skipped (long-running project)</span>
+        <span>Cell = steps happened / steps answered · ▸ expand a project · G1–G3 = governance gates</span>
+      </div>
+    </div>
+
+    <div class="grid row2">
+      <div class="card">
+        <h2 style="margin-bottom:12px">Non-compliance by stage (% No)</h2>
+        <div class="bars" id="stageBars"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:12px">Top 5 most-missed steps (projects answering No)</h2>
+        <ol class="toplist" id="topQ"></ol>
+      </div>
+    </div>
+
+    <p class="note" id="footerNote">Green and red are reserved strictly for compliant / non-compliant states.</p>
+  </main>
+
+  <div class="tip" id="tip"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
