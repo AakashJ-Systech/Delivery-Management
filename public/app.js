@@ -216,7 +216,7 @@ function renderMatrix(rows, animateTargetId = null) {
       ${stages
         .map(
           (s) =>
-            `<th title="${esc(s.name)}">${esc(s.short)}<br><span style="font-weight:500;color:var(--ink-3);text-transform:none;letter-spacing:0">${esc(s.name.split(' ')[0])}</span></th>`
+            `<th class="stage-col" title="${esc(s.name)}">${esc(s.short)}<br><span style="font-weight:500;color:var(--ink-3);text-transform:none;letter-spacing:0">${esc(s.name.split(' ')[0])}</span></th>`
         )
         .join('')}
       <th>G1</th>
