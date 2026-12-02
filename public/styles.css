@@ -285,7 +285,8 @@ main {
   border-left: 4px solid var(--primary-end);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
+  padding: 12px 14px;
 }
 
 .kpi.alert {
@@ -295,13 +296,13 @@ main {
 .kpi-head {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 
 .kpi-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -320,28 +321,28 @@ main {
 }
 
 .kpi .lbl {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--ink-2);
   font-weight: 600;
 }
 
 .kpi .val {
-  font-size: 38px;
+  font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
-  line-height: 1.08;
+  line-height: 1.1;
 }
 
 .kpi .val small {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--ink-2);
   font-weight: 600;
   letter-spacing: 0;
 }
 
 .kpi-cap {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-2);
 }
 
@@ -497,8 +498,11 @@ main {
 
 .mx td.cell {
   cursor: default;
-  min-width: 50px;
-  padding: 0 8px;
+  width: 62px;
+  min-width: 62px;
+  max-width: 62px;
+  height: 32px;
+  padding: 0;
 }
 
 .mx td.tot {
@@ -753,14 +757,27 @@ main {
 
 .toplist li {
   display: grid;
-  grid-template-columns: 28px 40px 1fr 42px;
+  grid-template-columns: 28px 40px minmax(0, 1fr) 36px;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 9px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--card-alt);
   font-size: 12.5px;
   align-items: center;
+}
+
+.step-desc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.step-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .rank-chip {
@@ -812,7 +829,9 @@ main {
   background: var(--primary-soft);
   color: var(--primary);
   font-weight: 600;
-  margin-left: 5px;
+  margin-left: 2px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 [data-theme="dark"] .tag {

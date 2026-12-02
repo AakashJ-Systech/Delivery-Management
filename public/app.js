@@ -344,7 +344,7 @@ function renderTopMissed(steps) {
       <li>
         <span class="rank-chip">${index + 1}</span>
         <span class="qid">${esc(step.id)}</span>
-        <span>${esc(step.text)}<span class="tag">${esc(step.role)}</span>${step.gate ? `<span class="tag g">Gate ${step.gate}</span>` : ''}</span>
+        <span class="step-desc"><span class="step-txt" title="${esc(step.text)}">${esc(step.text)}</span><span class="tag">${esc(step.role)}</span>${step.gate ? `<span class="tag g">Gate ${step.gate}</span>` : ''}</span>
         <span class="qn">${step.noCount}</span>
       </li>
     `
